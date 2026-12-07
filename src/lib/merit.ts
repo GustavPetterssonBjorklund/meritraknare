@@ -1,4 +1,5 @@
 import curriculum from '../../static/hitachigymnasiet_teknikspets_gy11.json';
+import universityCatalog from '../../static/universitetsprogram_gy11_grupperade.json';
 
 export type Grade = '' | 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
 export type MeritCourse = (typeof curriculum.kurser)[number];
@@ -29,9 +30,120 @@ export type Program = {
 	url?: string;
 	requirementText: string;
 	requirementCodes: string[];
+	requiredCourseCodes?: string[];
 	mathRequirement: number | null;
 	unknownRequirements: string[];
+	recordType?: 'university' | 'profile' | 'example' | 'live';
+	category?: string;
+	note?: string;
+	antagningspoang?: { ar?: number; BI?: number | null; termin?: string };
+	requirementOptions?: RequirementOption[];
 };
+
+export type RequirementRule = {
+	kurskod?: string;
+	all_of?: RequirementRule[];
+	any_of?: RequirementRule[];
+};
+
+export type RequirementOption = {
+	all_of: RequirementRule[];
+	matematik_kravniva?: number | null;
+	matchedCourseCodes?: string[];
+};
+
+type LocalRequirementOption = {
+	all_of?: RequirementRule[];
+	matematik_kravniva?: number | null;
+};
+
+type UniversityCatalog = {
+	komplett: boolean;
+	kategorier: Array<{
+		namn_sv: string;
+		behorighetsprofiler?: Array<{
+			id: string;
+			namn: string;
+			typ: string;
+			grundlaggande_behorighet?: boolean | null;
+			behorighetsalternativ?: LocalRequirementOption[] | null;
+			notering?: string | null;
+			kalla?: string | null;
+		}> | null;
+		universitetsprogram?: Array<{
+			id: string;
+			namn: string;
+			larosate: string;
+			studieort: string;
+			hogskolepoang?: number;
+			examen?: string;
+			behorighetsalternativ?: LocalRequirementOption[] | null;
+			matematik_kravniva?: number | null;
+			antagningspoang?: { ar?: number; BI?: number | null; termin?: string };
+			kalla?: string;
+		}> | null;
+	}>;
+};
+
+const localCatalog = universityCatalog as unknown as UniversityCatalog;
+function requirementRuleText(rule: RequirementRule): string {
+	if (rule.kurskod) return rule.kurskod;
+	if (rule.any_of) return `(${rule.any_of.map(requirementRuleText).join(' / ')})`;
+	if (rule.all_of) return rule.all_of.map(requirementRuleText).join(' + ');
+	return 'Okänt kurskrav';
+}
+
+const locallyDefinedPrograms: Program[] = localCatalog.kategorier.flatMap((category) => {
+	const profiles = (category.behorighetsprofiler ?? []).map((profile): Program => {
+		const options = profile.behorighetsalternativ?.map((option) => ({
+			all_of: option.all_of ?? [],
+			matematik_kravniva: option.matematik_kravniva ?? null
+		}));
+		const isExample = profile.typ === 'lokalt_programomrade';
+		return {
+			id: `profile-${profile.id}`,
+			name: profile.namn,
+			provider: 'Nationell behörighetsprofil',
+			location: '',
+			requirementText: options?.map((option) => option.all_of.map(requirementRuleText).join(' + ')).join(' ELLER ') ?? '',
+			requirementCodes: [],
+			requirementOptions: options,
+			mathRequirement: options?.[0]?.matematik_kravniva ?? null,
+			unknownRequirements: isExample || !options?.length ? [profile.notering ?? 'Krav behöver kontrolleras för varje utbildning.'] : [],
+			recordType: isExample ? 'example' : 'profile',
+			category: category.namn_sv,
+			note: profile.notering ?? undefined,
+			url: profile.kalla ?? undefined
+		};
+	});
+	const programs = (category.universitetsprogram ?? []).map((program): Program => {
+		const options = program.behorighetsalternativ?.map((option) => ({
+			all_of: option.all_of ?? [],
+			matematik_kravniva: option.matematik_kravniva ?? program.matematik_kravniva ?? null
+		}));
+		return {
+			id: program.id,
+			name: program.namn,
+			provider: program.larosate,
+			location: program.studieort,
+			requirementText: options?.map((option) => option.all_of.map(requirementRuleText).join(' + ')).join(' ELLER ') ?? '',
+			requirementCodes: [],
+			requirementOptions: options,
+			mathRequirement: program.matematik_kravniva ?? options?.[0]?.matematik_kravniva ?? null,
+			unknownRequirements: options?.length ? [] : ['Behörighetskrav saknas i utbildningsdata.'],
+			recordType: 'university',
+			category: category.namn_sv,
+			note: program.examen,
+			url: program.kalla,
+			antagningspoang: program.antagningspoang
+		};
+	});
+	return [...programs, ...profiles];
+});
+
+export const catalogCompleteness = localCatalog.komplett;
+export const catalogCategoryOrder = localCatalog.kategorier.map((category) => category.namn_sv);
+export const catalogPrograms = locallyDefinedPrograms;
 
 export type Score = {
 	comparison: number;
@@ -40,12 +152,67 @@ export type Score = {
 	countedPoints: number;
 };
 
+export type DiplomaStatus = {
+	ready: boolean;
+	issues: string[];
+	passedPoints: number;
+	gradedPoints: number;
+};
+
+export function getDiplomaStatus(state: StudentState): DiplomaStatus {
+	const selected = new Set(state.selected);
+	const diplomaCourses = courseData.kurser.filter((course) => !course.valbar || selected.has(course.id));
+	const electivePoints = courseData.kurser
+		.filter((course) => course.valbar && selected.has(course.id))
+		.reduce((sum, course) => sum + course.gymnasiepoang, 0);
+	const countedCourses = diplomaCourses.filter((course) => course.typ !== 'gymnasiearbete');
+	const gradedPoints = countedCourses
+		.filter((course) => Boolean(state.grades[course.id]))
+		.reduce((sum, course) => sum + course.gymnasiepoang, 0);
+	const passedPoints = countedCourses
+		.filter((course) => state.grades[course.id] && state.grades[course.id] !== 'F')
+		.reduce((sum, course) => sum + course.gymnasiepoang, 0);
+	const issues: string[] = [];
+
+	if (electivePoints < courseData.individuellt_val_poang) {
+		issues.push(`Välj ytterligare ${courseData.individuellt_val_poang - electivePoints} poäng individuellt val.`);
+	} else if (electivePoints > courseData.individuellt_val_poang) {
+		issues.push('Individuellt val får vara högst 200 poäng.');
+	}
+
+	const missingGrades = diplomaCourses.filter((course) => !state.grades[course.id]);
+	if (missingGrades.length) {
+		issues.push(`Betyg saknas i ${missingGrades.length} kurs${missingGrades.length === 1 ? '' : 'er'} i examensunderlaget.`);
+	}
+
+	const project = courseData.kurser.find((course) => course.typ === 'gymnasiearbete');
+	if (project && state.grades[project.id] !== 'E') {
+		issues.push('Gymnasiearbete behöver betyget E för examen.');
+	}
+
+	const basicEligibilityCodes = ['SVESVE01', 'SVESVE02', 'SVESVE03', 'ENGENG05', 'ENGENG06', 'MATMAT01c'];
+	const failedBasics = basicEligibilityCodes.filter((code) => {
+		const course = courseData.kurser.find((item) => item.kurskod === code);
+		return course && state.grades[course.id] === 'F';
+	});
+	if (failedBasics.length) {
+		issues.push('Godkänt betyg saknas i en kurs som krävs för grundläggande behörighet.');
+	}
+
+	if (!missingGrades.length && electivePoints === courseData.individuellt_val_poang && passedPoints < 2250) {
+		issues.push(`Minst 2 250 godkända poäng krävs; just nu har du ${passedPoints}.`);
+	}
+
+	return { ready: issues.length === 0, issues, passedPoints, gradedPoints };
+}
+
 export function scoreCourses(
 	state: StudentState,
 	program?: Program,
 	extended: string[] = []
 ): Score {
 	const selected = new Set([...state.selected, ...state.extended, ...extended]);
+	const extensionCourses = new Set([...state.extended, ...extended]);
 	let value = 0;
 	let points = 0;
 	for (const course of courseData.kurser) {
@@ -53,6 +220,8 @@ export function scoreCourses(
 		if (course.valbar && !selected.has(course.id)) continue;
 		const grade = state.grades[course.id];
 		if (!grade) continue;
+		if (course.valbar && extensionCourses.has(course.id) && !state.selected.includes(course.id) &&
+			!countsExtendedCourse(course, grade, program)) continue;
 		value += gradeValue[grade] * course.gymnasiepoang;
 		points += course.gymnasiepoang;
 	}
@@ -62,6 +231,7 @@ export function scoreCourses(
 	let language = 0;
 	for (const course of courseData.kurser) {
 		if (!selected.has(course.id) || !course.meritgrupp || !course.mojlig_meritpoang) continue;
+		if (program?.requiredCourseCodes?.includes(course.kurskod)) continue;
 		const grade = state.grades[course.id];
 		if (!grade || grade === 'F') continue;
 		if (course.meritgrupp === 'matematik') {
@@ -86,6 +256,14 @@ export function scoreCourses(
 		total: Math.min(22.5, Math.round((comparison + meritPoints) * 100) / 100),
 		countedPoints: points
 	};
+}
+
+function countsExtendedCourse(course: MeritCourse, grade: Grade, program?: Program): boolean {
+	if (grade === 'F' || !course.meritgrupp || course.mojlig_meritpoang <= 0) return false;
+	if (program?.requiredCourseCodes?.includes(course.kurskod)) return true;
+	if (course.meritgrupp === 'matematik' && program?.mathRequirement !== null &&
+		program?.mathRequirement !== undefined && (course.matematikniva ?? 0) <= program.mathRequirement) return false;
+	return true;
 }
 
 function estimateGrade(state: StudentState, courseId: string): Grade {
@@ -221,7 +399,8 @@ export function normalizeProgram(raw: Record<string, unknown>, index: number): P
 		requirementText,
 		requirementCodes: [...requirementCodes],
 		mathRequirement: mathMatch ? Number(mathMatch[1]) : null,
-		unknownRequirements
+		unknownRequirements,
+		recordType: 'live'
 	};
 }
 
@@ -249,8 +428,7 @@ function stringValue(value: unknown): string | undefined {
 	return undefined;
 }
 
-export function checkEligibility(program: Program, state: StudentState): 'eligible' | 'ineligible' | 'unclear' {
-	if (program.unknownRequirements.length) return 'unclear';
+function passedCourseCodes(state: StudentState): Set<string> {
 	const passedCodes = new Set<string>();
 	for (const course of courseData.kurser) {
 		if (course.valbar && !state.selected.includes(course.id) && !state.extended.includes(course.id)) continue;
@@ -265,5 +443,56 @@ export function checkEligibility(program: Program, state: StudentState): 'eligib
 		FYSFYS02: ['FYSFYS01a']
 	};
 	for (const code of [...passedCodes]) (hierarchy[code] ?? []).forEach((lower) => passedCodes.add(lower));
-	return program.requirementCodes.every((code) => passedCodes.has(code)) ? 'eligible' : 'ineligible';
+	const equivalents: Record<string, string[]> = {
+		MATMAT01c: ['MATMAT01a', 'MATMAT01b'],
+		MATMAT02c: ['MATMAT02a', 'MATMAT02b'],
+		MATMAT03c: ['MATMAT03a', 'MATMAT03b']
+	};
+	for (const code of [...passedCodes]) (equivalents[code] ?? []).forEach((alias) => passedCodes.add(alias));
+	return passedCodes;
+}
+
+function ruleSatisfied(rule: RequirementRule, passed: Set<string>): boolean {
+	if (rule.kurskod) return passed.has(rule.kurskod);
+	if (rule.all_of) return rule.all_of.every((child) => ruleSatisfied(child, passed));
+	if (rule.any_of) return rule.any_of.some((child) => ruleSatisfied(child, passed));
+	return false;
+}
+
+function fulfilledCodes(rule: RequirementRule, passed: Set<string>): string[] {
+	if (rule.kurskod) return passed.has(rule.kurskod) ? [rule.kurskod] : [];
+	if (rule.all_of) return rule.all_of.flatMap((child) => fulfilledCodes(child, passed));
+	if (rule.any_of) {
+		const match = rule.any_of.find((child) => ruleSatisfied(child, passed));
+		return match ? fulfilledCodes(match, passed) : [];
+	}
+	return [];
+}
+
+export function matchedProgramRequirement(program: Program, state: StudentState): RequirementOption | null {
+	const passed = passedCourseCodes(state);
+	if (program.requirementOptions?.length) {
+		for (const option of program.requirementOptions) {
+			if (option.all_of.every((rule) => ruleSatisfied(rule, passed))) {
+				return {
+					all_of: [],
+					matematik_kravniva: option.matematik_kravniva,
+					matchedCourseCodes: option.all_of.flatMap((rule) => fulfilledCodes(rule, passed))
+				};
+			}
+		}
+		return null;
+	}
+	if (!program.requirementCodes.length || !program.requirementCodes.every((code) => passed.has(code))) return null;
+	return {
+		all_of: [],
+		matematik_kravniva: program.mathRequirement,
+		matchedCourseCodes: program.requirementCodes
+	};
+}
+
+export function checkEligibility(program: Program, state: StudentState): 'eligible' | 'ineligible' | 'unclear' {
+	if (program.unknownRequirements.length) return 'unclear';
+	if (!program.requirementOptions?.length && !program.requirementCodes.length) return 'unclear';
+	return matchedProgramRequirement(program, state) ? 'eligible' : 'ineligible';
 }
