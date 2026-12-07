@@ -33,14 +33,6 @@
 	let activeTab: 'courses' | 'programs' = 'courses';
 	let showUnclear = false;
 	$: diplomaStatus = getDiplomaStatus(state);
-	$: extendedOptionalPoints = courseData.kurser
-		.filter((course) => course.valbar && state.extended.includes(course.id))
-		.reduce((sum, course) => sum + course.gymnasiepoang, 0);
-	$: totalSelectedPoints = courseData.obligatoriska_poang + selectedOptionalPoints + extendedOptionalPoints;
-	$: selectedOptionalPoints =
-		courseData.kurser
-			.filter((course) => course.valbar && state.selected.includes(course.id))
-			.reduce((sum, course) => sum + course.gymnasiepoang, 0);
 	$: programResults = diplomaStatus.ready
 		? programs
 			.map((program) => {
@@ -173,52 +165,10 @@
 </svelte:head>
 
 <div class="app-shell">
-	<header class="topbar">
-		<a class="brand" href="#top" aria-label="Meriträknare startsida">
-			<span class="brand-mark">m.</span>
-			<span>MERIT<span class="brand-light">RÄKNARE</span></span>
-		</a>
-		<div class="top-meta"><span class="live-dot"></span> GY11 <span class="meta-divider">/</span> TEKNIKSPETS</div>
-	</header>
-
 	<main id="top">
-		<section class="hero">
-			<div class="hero-copy">
-				<div class="eyebrow"><span>HITACHIGYMNASIET</span><span class="eyebrow-line"></span><span>VÄSTERÅS</span></div>
-				<h1>Din väg till<br /><em>nästa steg.</em></h1>
-				<p class="hero-intro">Fyll i hela examensunderlaget. När du har en gymnasieexamen visas ditt meritvärde och vilka högskoleprogram du är behörig till.</p>
-				<div class="hero-footnote">Teknikprogrammet <span>·</span> Teknikspets <span>·</span> Gy11</div>
-			</div>
-			<div class="score-card" aria-live="polite">
-				{#if diplomaStatus.ready && programsLoading}
-					<div class="score-card-top"><span>PROGRAMMERITVÄRDE</span><span class="score-symbol">…</span></div>
-					<h2 class="score-unavailable-title">Beräknar programspann</h2>
-					<p class="score-unavailable-copy">Meritvärdet räknas ut separat för varje program du är behörig till.</p>
-				{:else if diplomaStatus.ready && programMeritRange}
-					<div class="score-card-top"><span>OPTIMERAT MERITVÄRDE · BEHÖRIGA PROGRAM</span><span class="score-symbol">↗</span></div>
-					<div class="big-score">{formatNumber(programMeritRange.min)}–{formatNumber(programMeritRange.max)}<span>/ 22,50</span></div>
-					<div class="score-rule"></div>
-					<div class="score-context">Spann över {programMeritRange.count} specifika program, med optimal kursplan för varje.</div>
-					<div class="score-progress"><span style={`width:${Math.min(100, programMeritRange.max / 22.5 * 100)}%`}></span></div>
-					<div class="score-card-foot"><span>Lägsta–högsta optimerade meritvärde</span><span>MAX 22,50</span></div>
-				{:else if diplomaStatus.ready}
-					<div class="score-card-top"><span>PROGRAMMERITVÄRDE</span><span class="score-symbol">—</span></div>
-					<h2 class="score-unavailable-title">Inget programspann ännu</h2>
-					<p class="score-unavailable-copy">Ingen matchad specifik universitetsutbildning finns att sammanställa meritvärden från.</p>
-				{:else}
-					<div class="score-card-top"><span>GYMNASIEEXAMEN SAKNAS</span><span class="score-symbol">—</span></div>
-					<h2 class="score-unavailable-title">Meritvärde visas efter examen</h2>
-					<p class="score-unavailable-copy">Komplettera examensunderlaget för att räkna meritvärde eller kontrollera behörighet.</p>
-					<ul class="score-issues">{#each diplomaStatus.issues.slice(0, 3) as issue}<li>{issue}</li>{/each}</ul>
-					<div class="score-card-foot"><span>{diplomaStatus.gradedPoints} av 2 400 poäng betygsatta</span><span>KRÄVS FÖR BERÄKNING</span></div>
-				{/if}
-			</div>
-			<div class="hero-index">01 <span>/</span> 02</div>
-		</section>
-
 		<section class="workspace">
 			<div class="section-heading">
-				<div><div class="section-kicker">DIN ÖVERSIKT <span>—</span> 2026</div><h2>Bygg din profil</h2></div>
+				<div><h2>Kurser och betyg</h2></div>
 				<button class="reset-button" onclick={reset}>Rensa alla betyg <span>↺</span></button>
 			</div>
 			<div class="tabs" role="tablist" aria-label="Räknarens vyer">
@@ -259,12 +209,29 @@
 					</div>
 					<aside class="course-aside">
 						<div class="aside-sticky">
-							<div class="mini-card">
-								<div class="mini-card-label">INDIVIDUELLT VAL</div><div class="elective-total">{selectedOptionalPoints}<span> / {courseData.individuellt_val_poang} p</span></div>
-								<div class="elective-bar"><span style={`width:${Math.min(100, selectedOptionalPoints / courseData.individuellt_val_poang * 100)}%`}></span></div>
-								<p>En valbar kurs tas med när du anger betyg. De första 200 poängen räknas som individuellt val; kurser därutöver räknas som utökade.</p>
-								<div class="extended-points"><span>UTÖKADE KURSER</span><strong>{extendedOptionalPoints} p</strong></div>
-								<div class="total-course-points"><span>Totalt kursunderlag</span><strong>{totalSelectedPoints} p</strong></div>
+							<div class="score-card" aria-live="polite">
+								{#if diplomaStatus.ready && programsLoading}
+									<div class="score-card-top"><span>PROGRAMMERITVÄRDE</span><span class="score-symbol">…</span></div>
+									<h2 class="score-unavailable-title">Beräknar programspann</h2>
+									<p class="score-unavailable-copy">Meritvärdet räknas ut separat för varje program du är behörig till.</p>
+								{:else if diplomaStatus.ready && programMeritRange}
+									<div class="score-card-top"><span>OPTIMERAT MERITVÄRDE · BEHÖRIGA PROGRAM</span><span class="score-symbol">↗</span></div>
+									<div class="big-score">{formatNumber(programMeritRange.min)}–{formatNumber(programMeritRange.max)}<span>/ 22,50</span></div>
+									<div class="score-rule"></div>
+									<div class="score-context">Spann över {programMeritRange.count} specifika program, med optimal kursplan för varje.</div>
+									<div class="score-progress"><span style={`width:${Math.min(100, programMeritRange.max / 22.5 * 100)}%`}></span></div>
+									<div class="score-card-foot"><span>Lägsta–högsta optimerade meritvärde</span><span>MAX 22,50</span></div>
+								{:else if diplomaStatus.ready}
+									<div class="score-card-top"><span>PROGRAMMERITVÄRDE</span><span class="score-symbol">—</span></div>
+									<h2 class="score-unavailable-title">Inget programspann ännu</h2>
+									<p class="score-unavailable-copy">Ingen matchad specifik universitetsutbildning finns att sammanställa meritvärden från.</p>
+								{:else}
+									<div class="score-card-top"><span>GYMNASIEEXAMEN SAKNAS</span><span class="score-symbol">—</span></div>
+									<h2 class="score-unavailable-title">Meritvärde visas efter examen</h2>
+									<p class="score-unavailable-copy">Komplettera examensunderlaget för att räkna meritvärde eller kontrollera behörighet.</p>
+									<ul class="score-issues">{#each diplomaStatus.issues.slice(0, 3) as issue}<li>{issue}</li>{/each}</ul>
+									<div class="score-card-foot"><span>{diplomaStatus.gradedPoints} av 2 400 poäng betygsatta</span><span>KRÄVS FÖR BERÄKNING</span></div>
+								{/if}
 							</div>
 							<div class="aside-note"><span class="note-icon">i</span><p><strong>Så räknas det</strong><br />Gymnasiearbete påverkar inte jämförelsetalet. Utökade kurser räknas bara när de krävs för behörighet eller ger meritpoäng.</p><a href="https://www.antagning.se/sv/betyg-och-behorighet/gymnasieskolan/gymnasieexamen-2014-och-framat/rakna-ut-ditt-meritvarde/" target="_blank" rel="noreferrer">Läs om beräkningen ↗</a></div>
 							<div class="privacy-note"><span>⌑</span> Dina betyg sparas bara i den här webbläsaren.</div>
@@ -314,5 +281,4 @@
 			{/if}
 		</section>
 	</main>
-	<footer><a class="brand footer-brand" href="#top"><span class="brand-mark">m.</span><span>MERIT<span class="brand-light">RÄKNARE</span></span></a><span>GY11 · TEKNIKSPETS</span><span>BYGGD FÖR NÄSTA STEG <b>↗</b></span></footer>
 </div>

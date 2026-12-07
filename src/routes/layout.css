@@ -32,6 +32,14 @@
 @media(min-width:1101px){.score-unavailable-title{font-size:27px}.score-unavailable-copy{font-size:14px}.score-issues{font-size:13px}.diploma-notice ul{font-size:13px}}
 @media(max-width:700px){.score-unavailable-title{font-size:21px}.score-unavailable-copy,.score-issues{font-size:10px}.diploma-notice ul{font-size:10px}}
 
+.course-aside .score-card{z-index:auto;width:100%;padding:20px 16px 16px;box-shadow:0 6px 22px #10271d12}
+.course-aside .score-card-top{font-size:9px;gap:8px}
+.course-aside .big-score{font-size:clamp(28px,2.4vw,36px);white-space:nowrap;margin:14px 0 12px}
+.course-aside .big-score span{font-size:10px;margin-left:3px}
+.course-aside .score-context{font-size:10px;line-height:1.5;margin:10px 0 -7px}
+.course-aside .score-card-foot{font-size:8px;gap:8px}
+@media(max-width:700px){.course-aside .aside-sticky{display:flex;flex-direction:column;gap:13px}.course-aside .big-score{font-size:clamp(30px,8vw,42px)}}
+
 .course-selected-mark{display:grid;place-items:center;width:17px;height:17px;border:1px solid #d5ddd5;border-radius:50%;font:10px var(--mono);color:#aab4ab}.course-selected-mark.included{border-color:#8ba879;color:#3c694a;background:#e6efdf}.extended-points,.total-course-points{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid #e8ede7;color:#78857c;font-size:10px}.extended-points span{font:9px var(--mono);letter-spacing:.04em}.extended-points strong,.total-course-points strong{font:11px var(--mono);color:#405a47}.total-course-points{margin-top:7px;padding-top:7px;font-size:11px;color:#405a47;font-weight:600}
 @media(min-width:1101px){.course-selected-mark{width:20px;height:20px;font-size:12px}.extended-points,.total-course-points{font-size:12px}.extended-points span{font-size:10px}.extended-points strong,.total-course-points strong{font-size:13px}}
 @media(max-width:700px){.course-selected-mark{width:16px;height:16px;font-size:9px}.extended-points,.total-course-points{font-size:9px}.extended-points span{font-size:8px}.extended-points strong,.total-course-points strong{font-size:10px}}
