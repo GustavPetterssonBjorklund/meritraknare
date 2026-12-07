@@ -1,0 +1,370 @@
+{
+  "skola": "Hitachigymnasiet Västerås",
+  "program": "Teknikprogrammet",
+  "inriktning": "Teknikspets",
+  "system": "GY11",
+  "programblad_ar": 2023,
+  "gymnasiepoang_examen": 2500,
+  "obligatoriska_poang": 2300,
+  "individuellt_val_poang": 200,
+  "utokat_program_mojligt": true,
+  "meritregler": {
+    "max_totalt": 2.5,
+    "max_per_grupp": {
+      "matematik": 1.5,
+      "engelska": 1,
+      "moderna_sprak": 1.5
+    },
+    "krav": "Godkänt betyg A–E; behörighetsgivande kurser ger inte meritpoäng. Matematik måste ligga över sökt utbildnings matematikkrav.",
+    "notering": "Möjlig meritpoäng är nominell före grupp- och totaltak. Moderna språk 3 och 4 kan ge sammanlagt 1,5; samma språknivå får inte dubbelräknas."
+  },
+  "kurser": [
+    {
+      "id": "kurs_01",
+      "namn": "Engelska 5",
+      "kurskod": "ENGENG05",
+      "gymnasiepoang": 100,
+      "kursgrupp": "gymnasiegemensam",
+      "valbar": false,
+      "mojlig_meritpoang": 0,
+      "meritgrupp": null
+    },
+    {
+      "id": "kurs_02",
+      "namn": "Engelska 6",
+      "kurskod": "ENGENG06",
+      "gymnasiepoang": 100,
+      "kursgrupp": "gymnasiegemensam",
+      "valbar": false,
+      "mojlig_meritpoang": 0,
+      "meritgrupp": null
+    },
+    {
+      "id": "kurs_03",
+      "namn": "Historia 1a1",
+      "kurskod": "HISHIS01a1",
+      "gymnasiepoang": 50,
+      "kursgrupp": "gymnasiegemensam",
+      "valbar": false,
+      "mojlig_meritpoang": 0,
+      "meritgrupp": null
+    },
+    {
+      "id": "kurs_04",
+      "namn": "Idrott och hälsa 1",
+      "kurskod": "IDRIDR01",
+      "gymnasiepoang": 100,
+      "kursgrupp": "gymnasiegemensam",
+      "valbar": false,
+      "mojlig_meritpoang": 0,
+      "meritgrupp": null
+    },
+    {
+      "id": "kurs_05",
+      "namn": "Matematik 1c",
+      "kurskod": "MATMAT01c",
+      "gymnasiepoang": 100,
+      "kursgrupp": "gymnasiegemensam",
+      "valbar": false,
+      "mojlig_meritpoang": 0,
+      "meritgrupp": null
+    },
+    {
+      "id": "kurs_06",
+      "namn": "Matematik 2c",
+      "kurskod": "MATMAT02c",
+      "gymnasiepoang": 100,
+      "kursgrupp": "gymnasiegemensam",
+      "valbar": false,
+      "mojlig_meritpoang": 0.5,
+      "meritgrupp": "matematik",
+      "matematikniva": 2
+    },
+    {
+      "id": "kurs_07",
+      "namn": "Matematik 3c",
+      "kurskod": "MATMAT03c",
+      "gymnasiepoang": 100,
+      "kursgrupp": "gymnasiegemensam",
+      "valbar": false,
+      "mojlig_meritpoang": 0.5,
+      "meritgrupp": "matematik",
+      "matematikniva": 3
+    },
+    {
+      "id": "kurs_08",
+      "namn": "Religionskunskap 1",
+      "kurskod": "RELREL01",
+      "gymnasiepoang": 50,
+      "kursgrupp": "gymnasiegemensam",
+      "valbar": false,
+      "mojlig_meritpoang": 0,
+      "meritgrupp": null
+    },
+    {
+      "id": "kurs_09",
+      "namn": "Samhällskunskap 1b",
+      "kurskod": "SAMSAM01b",
+      "gymnasiepoang": 100,
+      "kursgrupp": "gymnasiegemensam",
+      "valbar": false,
+      "mojlig_meritpoang": 0,
+      "meritgrupp": null
+    },
+    {
+      "id": "kurs_10",
+      "namn": "Svenska 1",
+      "kurskod": "SVESVE01",
+      "gymnasiepoang": 100,
+      "kursgrupp": "gymnasiegemensam",
+      "valbar": false,
+      "mojlig_meritpoang": 0,
+      "meritgrupp": null
+    },
+    {
+      "id": "kurs_11",
+      "namn": "Svenska 2",
+      "kurskod": "SVESVE02",
+      "gymnasiepoang": 100,
+      "kursgrupp": "gymnasiegemensam",
+      "valbar": false,
+      "mojlig_meritpoang": 0,
+      "meritgrupp": null
+    },
+    {
+      "id": "kurs_12",
+      "namn": "Svenska 3",
+      "kurskod": "SVESVE03",
+      "gymnasiepoang": 100,
+      "kursgrupp": "gymnasiegemensam",
+      "valbar": false,
+      "mojlig_meritpoang": 0,
+      "meritgrupp": null
+    },
+    {
+      "id": "kurs_13",
+      "namn": "Fysik 1",
+      "kurskod": "FYSFYS01a",
+      "gymnasiepoang": 150,
+      "kursgrupp": "programgemensam",
+      "valbar": false,
+      "mojlig_meritpoang": 0,
+      "meritgrupp": null
+    },
+    {
+      "id": "kurs_14",
+      "namn": "Kemi 1",
+      "kurskod": "KEMKEM01",
+      "gymnasiepoang": 100,
+      "kursgrupp": "programgemensam",
+      "valbar": false,
+      "mojlig_meritpoang": 0,
+      "meritgrupp": null
+    },
+    {
+      "id": "kurs_15",
+      "namn": "Teknik 1",
+      "kurskod": "TEKTEK01",
+      "gymnasiepoang": 150,
+      "kursgrupp": "programgemensam",
+      "valbar": false,
+      "mojlig_meritpoang": 0,
+      "meritgrupp": null
+    },
+    {
+      "id": "kurs_16",
+      "namn": "Teknik – specialisering, Systemoptimering och AI",
+      "kurskod": "TEKTEK00S",
+      "gymnasiepoang": 100,
+      "kursgrupp": "teknikspets",
+      "valbar": false,
+      "mojlig_meritpoang": 0,
+      "meritgrupp": null,
+      "notering": "Nationell grundkod; eventuell lokal innehållskod på betyg behöver bekräftas av skolan."
+    },
+    {
+      "id": "kurs_17",
+      "namn": "Teknik – specialisering, Smarta produkter",
+      "kurskod": "TEKTEK00S",
+      "gymnasiepoang": 100,
+      "kursgrupp": "teknikspets",
+      "valbar": false,
+      "mojlig_meritpoang": 0,
+      "meritgrupp": null,
+      "notering": "Nationell grundkod; eventuell lokal innehållskod på betyg behöver bekräftas av skolan."
+    },
+    {
+      "id": "kurs_18",
+      "namn": "Digitalt skapande 1",
+      "kurskod": "DIGDIG01",
+      "gymnasiepoang": 100,
+      "kursgrupp": "teknikspets",
+      "valbar": false,
+      "mojlig_meritpoang": 0,
+      "meritgrupp": null
+    },
+    {
+      "id": "kurs_19",
+      "namn": "Programmering 1",
+      "kurskod": "PRRPRR01",
+      "gymnasiepoang": 100,
+      "kursgrupp": "teknikspets",
+      "valbar": false,
+      "mojlig_meritpoang": 0,
+      "meritgrupp": null
+    },
+    {
+      "id": "kurs_20",
+      "namn": "Tillämpad programmering",
+      "kurskod": "TIATIL00S",
+      "gymnasiepoang": 100,
+      "kursgrupp": "teknikspets",
+      "valbar": false,
+      "mojlig_meritpoang": 0,
+      "meritgrupp": null
+    },
+    {
+      "id": "kurs_21",
+      "namn": "Gränssnitt 3D",
+      "kurskod": "GRÄGRN0",
+      "gymnasiepoang": 100,
+      "kursgrupp": "teknikspets",
+      "valbar": false,
+      "mojlig_meritpoang": 0,
+      "meritgrupp": null
+    },
+    {
+      "id": "kurs_22",
+      "namn": "Konstruktion 1",
+      "kurskod": "KOTKOT01",
+      "gymnasiepoang": 100,
+      "kursgrupp": "teknikspets",
+      "valbar": false,
+      "mojlig_meritpoang": 0,
+      "meritgrupp": null
+    },
+    {
+      "id": "kurs_23",
+      "namn": "Gymnasiearbete",
+      "kurskod": "GYARTE",
+      "gymnasiepoang": 100,
+      "kursgrupp": "gymnasiearbete",
+      "valbar": false,
+      "mojlig_meritpoang": 0,
+      "meritgrupp": null,
+      "typ": "gymnasiearbete"
+    },
+    {
+      "id": "kurs_24",
+      "namn": "Engelska 7",
+      "kurskod": "ENGENG07",
+      "gymnasiepoang": 100,
+      "kursgrupp": "individuellt_val",
+      "valbar": true,
+      "mojlig_meritpoang": 1,
+      "meritgrupp": "engelska"
+    },
+    {
+      "id": "kurs_25",
+      "namn": "Fysik 2",
+      "kurskod": "FYSFYS02",
+      "gymnasiepoang": 100,
+      "kursgrupp": "individuellt_val",
+      "valbar": true,
+      "mojlig_meritpoang": 0,
+      "meritgrupp": null
+    },
+    {
+      "id": "kurs_26",
+      "namn": "Matematik 4",
+      "kurskod": "MATMAT04",
+      "gymnasiepoang": 100,
+      "kursgrupp": "individuellt_val",
+      "valbar": true,
+      "mojlig_meritpoang": 0.5,
+      "meritgrupp": "matematik",
+      "matematikniva": 4
+    },
+    {
+      "id": "kurs_27",
+      "namn": "Matematik 5",
+      "kurskod": "MATMAT05",
+      "gymnasiepoang": 100,
+      "kursgrupp": "individuellt_val",
+      "valbar": true,
+      "mojlig_meritpoang": 1,
+      "meritgrupp": "matematik",
+      "matematikniva": 5
+    },
+    {
+      "id": "kurs_28",
+      "namn": "Moderna språk 3",
+      "kurskod": "MODXXX03",
+      "gymnasiepoang": 100,
+      "kursgrupp": "individuellt_val",
+      "valbar": true,
+      "mojlig_meritpoang": 0.5,
+      "meritgrupp": "moderna_sprak",
+      "notering": "XXX ersätts med språkets kod; språk framgår inte av programbladet."
+    },
+    {
+      "id": "kurs_29",
+      "namn": "Moderna språk 4",
+      "kurskod": "MODXXX04",
+      "gymnasiepoang": 100,
+      "kursgrupp": "individuellt_val",
+      "valbar": true,
+      "mojlig_meritpoang": 1,
+      "meritgrupp": "moderna_sprak",
+      "notering": "XXX ersätts med språkets kod; språk framgår inte av programbladet."
+    },
+    {
+      "id": "kurs_30",
+      "namn": "Historia 1a2",
+      "kurskod": "HISHIS01a2",
+      "gymnasiepoang": 50,
+      "kursgrupp": "individuellt_val",
+      "valbar": true,
+      "mojlig_meritpoang": 0,
+      "meritgrupp": null
+    },
+    {
+      "id": "kurs_31",
+      "namn": "Bild och form 1a1",
+      "kurskod": "BILBIL01a1",
+      "gymnasiepoang": 50,
+      "kursgrupp": "individuellt_val",
+      "valbar": true,
+      "mojlig_meritpoang": 0,
+      "meritgrupp": null,
+      "gymnasiepoang_enligt_programblad": 100,
+      "notering": "Programbladet anger 100, nationell Gy11-kurs omfattar 50. Kontrollera avsedd kurs med skolan."
+    },
+    {
+      "id": "kurs_32",
+      "namn": "Företagsekonomi 1",
+      "kurskod": "FÖRFÖR01",
+      "gymnasiepoang": 100,
+      "kursgrupp": "individuellt_val",
+      "valbar": true,
+      "mojlig_meritpoang": 0,
+      "meritgrupp": null
+    },
+    {
+      "id": "kurs_33",
+      "namn": "Idrott och hälsa 2",
+      "kurskod": "IDRIDR02",
+      "gymnasiepoang": 100,
+      "kursgrupp": "individuellt_val",
+      "valbar": true,
+      "mojlig_meritpoang": 0,
+      "meritgrupp": null
+    }
+  ],
+  "kallor": {
+    "programblad": "https://assets-global.website-files.com/650049a471950a938ebcda52/65098f9b2b7c2de84ec8e0a3_Kursplan_Hitachigymnasiet_Va%CC%88stera%CC%8As_Teknikspets_2023.pdf",
+    "meritregler": "https://antagning.se/sv/betyg-och-behorighet/gymnasieskolan/gymnasieexamen-2014-och-framat/meritpoang/",
+    "kurskoder": "https://syllabuswebb.skolverket.se/syllabuscw/jsp/search.htm"
+  },
+  "notering": "Utgår från 2023 års programblad; senare årskullar och samtliga individuella kurskoder är inte separat verifierade. Högskolekurser ingår inte i gymnasiepoängen."
+}
