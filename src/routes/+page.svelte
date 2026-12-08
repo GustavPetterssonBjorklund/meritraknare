@@ -156,12 +156,12 @@
 									{#if course.valbar}<span class="sr-only">Valbar kurs</span>
 									{:else if course.typ === 'gymnasiearbete'}<span class="font-mono text-xs text-[#a8b1aa]">—</span>{:else}<span class="text-base text-[#86a28f]">•</span>{/if}
 								</div>
-								<div class="col-start-2 row-start-1 min-w-0 sm:row-auto">
+								<div class={`relative col-start-2 row-start-1 min-w-0 ${course.valbar && state.extended.includes(course.id) ? 'pr-8' : ''} sm:row-auto`}>
 									<div class="flex min-w-0 items-center gap-2">
 										<strong class={`block min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-xs font-medium sm:text-sm lg:text-[clamp(16px,1vw,19px)] ${course.valbar && !state.grades[course.id] ? 'text-[#7f8981]' : 'text-[#34473c]'}`}>{course.namn}</strong>
-										{#if course.valbar && state.extended.includes(course.id)}<span aria-label="Utökad kurs" title="Utökad kurs" class="shrink-0 rounded-sm bg-[#e2edda] px-1.5 py-1 font-mono text-[9px] font-semibold leading-none text-[#38664d] lg:text-[10px]">U</span>{/if}
 									</div>
-									<span class={`mt-1 block font-mono text-[7px] tracking-tight sm:text-[9px] lg:text-[11px] ${course.valbar && !state.grades[course.id] ? 'text-[#aab1ab]' : 'text-[#9ba59d]'}`}>{course.kurskod}{course.valbar ? ' · VALBAR · BETYG = INKLUDERAD' : ''}{course.typ === 'gymnasiearbete' ? ' · ENDAST E/F · RÄKNAS EJ I JÄMFÖRELSETAL' : ''}</span>
+								<span class={`mt-1 block font-mono text-[7px] tracking-tight sm:text-[9px] lg:text-[11px] ${course.valbar && !state.grades[course.id] ? 'text-[#aab1ab]' : 'text-[#9ba59d]'}`}>{course.kurskod}{course.valbar ? ' · VALBAR' : ''}{course.typ === 'gymnasiearbete' ? ' · ENDAST E/F · RÄKNAS EJ I JÄMFÖRELSETAL' : ''}</span>
+									{#if course.valbar && state.extended.includes(course.id)}<span aria-label="Utökad kurs" title="Utökad kurs" class="absolute right-0 top-1/2 grid -translate-y-1/2 place-items-center rounded-sm bg-[#e2edda] px-1.5 py-1 font-mono text-[9px] font-semibold leading-none text-[#38664d] lg:text-[10px]">U</span>{/if}
 								</div>
 								<span class="col-start-3 row-start-1 text-right font-mono text-[11px] text-[#65756b] sm:row-auto sm:text-xs lg:text-sm">{course.gymnasiepoang} <small class="text-[9px] text-[#a4ada6] lg:text-[11px]">p</small></span>
 								{#if course.mojlig_meritpoang > 0}<span class="col-start-2 row-start-3 justify-self-start rounded-sm bg-[#e2edda] px-1.5 py-1 font-mono text-[9px] text-[#38664d] sm:col-start-4 sm:row-auto sm:justify-self-center sm:text-[10px] lg:px-2 lg:py-[7px] lg:text-[11px]">+{formatNumber(course.mojlig_meritpoang)} mp</span>{:else}<span class="col-start-2 row-start-3 justify-self-start font-mono text-xs text-[#c3cbc4] sm:col-start-4 sm:row-auto sm:justify-self-center">—</span>{/if}
@@ -199,6 +199,7 @@
 					<div class="relative border-b border-[#e2e8e1] py-5 pl-7 text-xs leading-relaxed text-[#7a877f] lg:text-[13px]">
 						<span class="absolute left-0 top-5 grid size-4 place-items-center rounded-full border border-[#aeb9af] font-serif text-[10px] text-[#718178]">i</span>
 						<p class="m-0"><strong class="text-[#34473b]">Så räknas det</strong><br />Gymnasiearbete påverkar inte jämförelsetalet. Utökade kurser räknas bara när de ger meritpoäng.</p>
+						<p class="mb-0 mt-2 text-[11px] leading-relaxed text-[#8b968e]">Markeringen av utökade kurser är ett försök att optimera meritvärdet. Vilka kurser som bör markeras kan variera beroende på dina planer.</p>
 						<a class="mt-2 inline-block text-[11px] font-semibold text-[#42664e] no-underline hover:underline" href="https://www.antagning.se/sv/betyg-och-behorighet/gymnasieskolan/gymnasieexamen-2014-och-framat/rakna-ut-ditt-meritvarde/" target="_blank" rel="noreferrer">Läs om beräkningen ↗</a>
 					</div>
 					<div class="text-[10px] leading-relaxed text-[#98a29a] sm:text-[11px]">⌑ Dina betyg sparas bara i den här webbläsaren.</div>
