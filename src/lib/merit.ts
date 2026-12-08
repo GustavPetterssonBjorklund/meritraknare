@@ -196,17 +196,33 @@ export function optimizeElectives(
 	const bestCandidates = candidates.filter((ids) => candidatePoints(ids) === maxPoints);
 	let best = bestCandidates[0] ?? [];
 	let bestScore = -Infinity;
+	let bestExtendedPriority: number[] = [];
 	for (const selected of bestCandidates) {
 		const selectedSet = new Set(selected);
-		const extended = electives.filter((course) => !selectedSet.has(course.id)).map((course) => course.id);
+		const extendedCourses = electives.filter((course) => !selectedSet.has(course.id));
+		const extended = extendedCourses.map((course) => course.id);
 		const score = scoreCourses({ grades: gradesByCourse, selected, extended, requirements }).total;
-		if (score > bestScore) {
+		const extendedPriority = extendedCourses
+			.map((course) => getRequirementCourseLevel(course)?.level ?? 0)
+			.sort((a, b) => b - a);
+		const sameScore = score === bestScore;
+		const priorityComparison = comparePriorities(extendedPriority, bestExtendedPriority);
+		if (score > bestScore || (sameScore && priorityComparison > 0)) {
 			best = selected;
 			bestScore = score;
+			bestExtendedPriority = extendedPriority;
 		}
 	}
 	const selectedSet = new Set(best);
 	return { selected: best, extended: electives.filter((course) => !selectedSet.has(course.id)).map((course) => course.id) };
+}
+
+function comparePriorities(left: number[], right: number[]): number {
+	for (let index = 0; index < Math.max(left.length, right.length); index++) {
+		const difference = (left[index] ?? 0) - (right[index] ?? 0);
+		if (difference !== 0) return difference;
+	}
+	return 0;
 }
 
 function countsExtendedCourse(course: MeritCourse, grade: Grade): boolean {
