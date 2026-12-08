@@ -359,6 +359,17 @@
       "valbar": true,
       "mojlig_meritpoang": 0,
       "meritgrupp": null
+    },
+    {
+      "id": "kurs_34",
+      "namn": "Matematik – specialisering",
+      "kurskod": "MATMAT00S",
+      "gymnasiepoang": 100,
+      "kursgrupp": "individuellt_val",
+      "valbar": true,
+      "mojlig_meritpoang": 0.5,
+      "meritgrupp": "matematik",
+      "matematikniva": 6
     }
   ],
   "kallor": {
